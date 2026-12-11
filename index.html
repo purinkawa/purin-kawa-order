@@ -54,7 +54,7 @@
 </form><div class="success" id="success"><div class="bow">୨୧</div><h2>Thank you for your order!</h2><p>주문서가 접수되었습니다.<br>확인 후 안내드릴게요 ♡</p></div>
 <footer class="foot">˚₊‧꒰ა Purin Kawa ໒꒱ ‧₊‧<br>Thank you for choosing us ♡</footer>
 </main><script>
-const ENDPOINT='PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE';
+const ENDPOINT='https://script.google.com/macros/s/AKfycbzfi4S2aUkntcV87lLhJ6buan0lD7Dm0w995O4U1DqtqGkq8n8rJJc2QeVgbChQ3fcW/exec';
 const price=document.getElementById('boxPrice'),priceText=document.getElementById('priceText');
 price.addEventListener('change',()=>priceText.textContent=price.value==='custom'?'그 이상':price.value?Number(price.value).toLocaleString('ko-KR')+'원':'-');
 document.querySelectorAll('input[name="second"]').forEach(el=>el.addEventListener('change',()=>{const selected=[...document.querySelectorAll('input[name="second"]:checked')];if(selected.length>2){el.checked=false;alert('차애 캐릭터는 최대 2가지까지 선택할 수 있어요.');}}));
