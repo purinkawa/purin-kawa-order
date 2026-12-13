@@ -1,1 +1,105 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}body{background:#fffbea;color:#5b5036;font-family:Arial,sans-serif;max-width:850px;margin:25px auto;padding:15px}.panel{background:white;border:1px solid #eadfb9;border-radius:18px;padding:18px;margin:14px 0}h1,h2{color:#b79539}label{display:block;margin:12px 0 5px}input,select{box-sizing:border-box;width:100%;padding:11px;border:1px solid #eadfb9;border-radius:9px;margin-top:5px}button{padding:10px 15px;border:0;border-radius:18px;background:#edd477;margin:5px;cursor:pointer}.item{border-top:1px solid #eadfb9;padding:14px 0;line-height:1.7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:520px){.grid{grid-template-columns:1fr}}</style><h1>Purin Kawa Admin ୨୧</h1><section class="panel" id="login"><h2>관리자 로그인</h2><input id="pw" type="password" placeholder="관리자 비밀번호"><button id="loginBtn" type="button" onclick="login()">로그인</button><p id="msg"></p></section><div id="app" style="display:none"><section class="panel"><h2>계좌정보 설정</h2><p>계좌정보는 공개 홈페이지에 표시되지 않아요.</p><label>은행명</label><input id="bn"><label>계좌번호</label><input id="ba"><label>예금주</label><input id="bh"><button onclick="saveBank()">계좌정보 저장</button><p id="bm"></p></section><section class="panel"><h2>주문 및 배송 관리</h2><div id="orders"></div></section></div><script>let p='';const el=x=>document.getElementById(x);function call(n,a){return new Promise((y,z)=>google.script.run.withSuccessHandler(y).withFailureHandler(z)[n](...a))}async function login(){const msg=el('msg'),btn=el('loginBtn');p=el('pw').value;msg.textContent='로그인 확인 중...';btn.disabled=true;try{if(!window.google||!google.script||!google.script.run)throw new Error('관리자 페이지 연결이 확인되지 않아요. 배포된 웹 앱 주소(/exec?page=admin)로 다시 접속해 주세요.');const d=await call('getAdminData',[p]);el('login').style.display='none';el('app').style.display='block';el('bn').value=d.bank.name;el('ba').value=d.bank.account;el('bh').value=d.bank.holder;render(d.orders)}catch(e){msg.textContent=(e&&e.message)?e.message:String(e)}finally{btn.disabled=false}}async function saveBank(){try{await call('saveBankSettings',[p,{name:el('bn').value,account:el('ba').value,holder:el('bh').value}]);el('bm').textContent='계좌정보 저장 완료'}catch(e){el('bm').textContent=e.message||e}}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function render(a){el('orders').innerHTML=a.length?a.slice().reverse().map(o=>'<div class="item"><b>'+esc(o['주문번호'])+' · '+esc(o['인스타그램'])+'</b><br>상품: '+esc(o['박스금액'])+'원 / 최애 '+esc(o['최애 캐릭터'])+' / 차애 '+esc(o['차애 캐릭터'])+'<br>최종 금액: '+Number(o['최종결제금액']).toLocaleString('ko-KR')+'원<br>결제: '+esc(o['결제상태'])+' · 배송: '+esc(o['배송상태']||'배송 전')+'<br>배송지: '+esc(o['받는분'])+' '+esc(o['연락처'])+'<br>'+esc(o['주소'])+' '+esc(o['상세주소'])+'<br><button onclick="copyLink(\\''+esc(o['주문번호'])+'\\',\\''+esc(o.orderUrl)+'\\')">개별 주문서 링크 복사</button>'+(o['결제상태']==='입금 전'?'<br><button onclick="paid(\\''+esc(o['주문번호'])+'\\')">입금 확인 처리</button>':'<br>입금 확인 완료')+'<div class="grid"><label>배송 상태<select id="s-'+esc(o['주문번호'])+'"><option '+((o['배송상태']||'배송 전')==='배송 전'?'selected':'')+'>배송 전</option><option '+(o['배송상태']==='배송 준비 중'?'selected':'')+'>배송 준비 중</option><option '+(o['배송상태']==='배송 완료'?'selected':'')+'>배송 완료</option></select></label><label>택배사<input id="c-'+esc(o['주문번호'])+'" value="'+esc(o['택배사'])+'" placeholder="예: 우체국택배"></label><label>운송장번호<input id="t-'+esc(o['주문번호'])+'" value="'+esc(o['운송장번호'])+'" placeholder="운송장번호"></label></div><button onclick="delivery(\\''+esc(o['주문번호'])+'\\')">배송 정보 저장</button></div>').join(''):'아직 주문이 없습니다.'}async function copyLink(id,url){try{await navigator.clipboard.writeText(url);alert('개별 주문서 링크를 복사했어요. DM으로 전달해 주세요 ♡')}catch(e){prompt('아래 링크를 복사해 주세요.',url)}}async function paid(id){try{await call('markOrderPaid',[p,id]);const d=await call('getAdminData',[p]);render(d.orders);alert('입금 확인 완료!')}catch(e){alert(e.message||e)}}async function delivery(id){try{await call('updateOrder',[p,id,el('s-'+id).value,el('c-'+id).value,el('t-'+id).value]);const d=await call('getAdminData',[p]);render(d.orders);alert('배송 정보 저장 완료! 구매자 페이지에도 반영돼요.')}catch(e){alert(e.message||e)}}</script></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}body{background:#fffbea;color:#5b5036;font-family:Arial,sans-serif;max-width:850px;margin:25px auto;padding:15px}.panel{background:white;border:1px solid #eadfb9;border-radius:18px;padding:18px;margin:14px 0}h1,h2{color:#b79539}label{display:block;margin:12px 0 5px}input,select{width:100%;padding:11px;border:1px solid #eadfb9;border-radius:9px;margin-top:5px}button{padding:10px 15px;border:0;border-radius:18px;background:#edd477;margin:5px;cursor:pointer}.item{border-top:1px solid #eadfb9;padding:14px 0;line-height:1.7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:520px){.grid{grid-template-columns:1fr}}button:disabled{opacity:.6;cursor:wait}
+</style>
+</head>
+<body>
+<h1>Purin Kawa Admin ୨୧</h1>
+<section class="panel" id="login">
+<h2>관리자 로그인</h2>
+<input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password">
+<button id="loginBtn" type="button">로그인</button>
+<p id="msg" role="status">비밀번호를 입력해 주세요.</p>
+</section>
+<div id="app" style="display:none">
+<section class="panel"><h2>계좌정보 설정</h2><p>계좌정보는 공개 홈페이지에 표시되지 않아요.</p><label>은행명</label><input id="bn"><label>계좌번호</label><input id="ba"><label>예금주</label><input id="bh"><button id="saveBankBtn" type="button">계좌정보 저장</button><p id="bm"></p></section>
+<section class="panel"><h2>주문 및 배송 관리</h2><div id="orders"></div></section>
+</div>
+<script>
+(function(){
+'use strict';
+let password='';
+const el=(id)=>document.getElementById(id);
+function showError(target,error){target.textContent=(error&&error.message)?error.message:String(error||'알 수 없는 오류가 발생했어요.');}
+function serverCall(name,args){
+ return new Promise((resolve,reject)=>{
+  try{
+   if(!window.google||!google.script||!google.script.run){reject(new Error('구글 서버 연결을 찾을 수 없어요. /exec?page=admin 주소로 다시 접속해 주세요.'));return;}
+   google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[name](...args);
+  }catch(error){reject(error);}
+ });
+}
+async function login(){
+ const btn=el('loginBtn'),msg=el('msg');
+ password=el('pw').value;
+ msg.textContent='로그인 확인 중...';
+ btn.disabled=true;
+ try{
+  const data=await serverCall('getAdminData',[password]);
+  el('login').style.display='none';
+  el('app').style.display='block';
+  el('bn').value=data.bank.name||'';
+  el('ba').value=data.bank.account||'';
+  el('bh').value=data.bank.holder||'';
+  render(data.orders||[]);
+ }catch(error){showError(msg,error);}
+ finally{btn.disabled=false;}
+}
+function esc(value){
+ return String(value==null?'':value).replace(/[&<>"']/g,function(ch){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+ });
+}
+function render(orders){
+ const root=el('orders');
+ if(!orders.length){root.textContent='아직 주문이 없습니다.';return;}
+ root.innerHTML=orders.slice().reverse().map(function(o){
+  const id=String(o['주문번호']||'');
+  return `<div class="item" data-order="${esc(id)}">
+   <b>${esc(id)} · ${esc(o['인스타그램'])}</b><br>
+   상품: ${esc(o['박스금액'])}원 / 최애 ${esc(o['최애 캐릭터'])} / 차애 ${esc(o['차애 캐릭터'])}<br>
+   최종 금액: ${Number(o['최종결제금액']||0).toLocaleString('ko-KR')}원<br>
+   결제: ${esc(o['결제상태'])} · 배송: ${esc(o['배송상태']||'배송 전')}<br>
+   배송지: ${esc(o['받는분'])} ${esc(o['연락처'])}<br>${esc(o['주소'])} ${esc(o['상세주소'])}<br>
+   <button type="button" data-action="copy" data-url="${esc(o.orderUrl)}">개별 주문서 링크 복사</button>
+   ${o['결제상태']==='입금 전'?'<button type="button" data-action="paid">입금 확인 처리</button>':'<br>입금 확인 완료'}
+   <div class="grid">
+    <label>배송 상태<select data-field="status"><option ${((o['배송상태']||'배송 전')==='배송 전')?'selected':''}>배송 전</option><option ${o['배송상태']==='배송 준비 중'?'selected':''}>배송 준비 중</option><option ${o['배송상태']==='배송 완료'?'selected':''}>배송 완료</option></select></label>
+    <label>택배사<input data-field="carrier" value="${esc(o['택배사'])}" placeholder="예: 우체국택배"></label>
+    <label>운송장번호<input data-field="tracking" value="${esc(o['운송장번호'])}" placeholder="운송장번호"></label>
+   </div>
+   <button type="button" data-action="delivery">배송 정보 저장</button>
+  </div>`;
+ }).join('');
+}
+async function refreshOrders(){const data=await serverCall('getAdminData',[password]);render(data.orders||[]);}
+el('loginBtn').addEventListener('click',login);
+el('pw').addEventListener('keydown',function(event){if(event.key==='Enter')login();});
+el('saveBankBtn').addEventListener('click',async function(){
+ const msg=el('bm');msg.textContent='저장 중...';
+ try{await serverCall('saveBankSettings',[password,{name:el('bn').value,account:el('ba').value,holder:el('bh').value}]);msg.textContent='계좌정보 저장 완료';}
+ catch(error){showError(msg,error);}
+});
+el('orders').addEventListener('click',async function(event){
+ const button=event.target.closest('button[data-action]');if(!button)return;
+ const item=button.closest('[data-order]'),id=item.dataset.order,action=button.dataset.action;
+ try{
+  if(action==='copy'){
+   const url=button.dataset.url||'';
+   try{await navigator.clipboard.writeText(url);alert('개별 주문서 링크를 복사했어요. DM으로 전달해 주세요 ♡');}
+   catch(error){window.prompt('아래 링크를 복사해 주세요.',url);}
+  }else if(action==='paid'){
+   await serverCall('markOrderPaid',[password,id]);await refreshOrders();alert('입금 확인 완료!');
+  }else if(action==='delivery'){
+   await serverCall('updateOrder',[password,id,item.querySelector('[data-field="status"]').value,item.querySelector('[data-field="carrier"]').value,item.querySelector('[data-field="tracking"]').value]);await refreshOrders();alert('배송 정보 저장 완료! 구매자 페이지에도 반영돼요.');
+  }
+ }catch(error){alert((error&&error.message)?error.message:String(error));}
+});
+})();
+</script>
+</body>
+</html>
