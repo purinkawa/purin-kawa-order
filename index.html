@@ -7,8 +7,22 @@
 @import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@400&display=swap');
 :root{--yellow:#f3d66b;--deep:#a98528;--pale:#fff9df;--ink:#5b5036;--line:#f0e2ad;--soft:#fffdf4}*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#fffbea,#fff 55%,#fff7d8);font-family:"Nunito","Gowun Dodum",sans-serif;font-weight:400;color:var(--ink)}.wrap{max-width:620px;margin:0 auto;padding:24px 16px 56px}.hero{text-align:center;padding:28px 18px 22px;border:1px solid var(--line);border-radius:25px;background:#ffffffdf;box-shadow:0 10px 35px #d7bd5b1c}.kicker{font-size:12px;letter-spacing:3px;color:var(--deep)}h1{font-family:"Jua",sans-serif;font-size:34px;margin:10px 0 4px;color:#b79539}.sub{font-size:12px;letter-spacing:1.5px;color:#a99a70}.bow{font-size:24px;color:#d5b84f}.notice{margin:16px 0;padding:18px 18px;background:var(--pale);border:1px dashed #dfc66f;border-radius:18px;font-size:13px;line-height:1.85;white-space:normal}.section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:14px;box-shadow:0 5px 18px #d7bd5b10}.section h2{font-size:15px;color:var(--deep);margin:0 0 16px;letter-spacing:.5px}.field{margin:14px 0}.field>label{display:block;font-size:13px;font-weight:650;margin-bottom:7px}.req{color:#b58b20}input,textarea,select{width:100%;border:1px solid #e9ddb4;border-radius:12px;padding:12px 13px;font-family:inherit;font-size:14px;color:var(--ink);background:#fff;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--yellow);box-shadow:0 0 0 3px #fbf2cf}textarea{min-height:86px;resize:vertical}.hint{font-size:11px;color:#a39775;margin-top:6px}.checks{display:flex;flex-wrap:wrap;gap:8px}.checks label{font-weight:400;margin:0}.chip{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px solid #eadfb9;border-radius:999px;background:#fffdf4;font-size:13px}.chip input{width:auto;accent-color:#c5a33f}.total{display:flex;justify-content:space-between;align-items:center;background:#fff9df;border-radius:14px;padding:14px 16px;margin-top:14px;font-size:13px}.total strong{font-size:20px;color:#a98528}.submit{width:100%;border:0;border-radius:999px;background:linear-gradient(90deg,#f3df91,#e5c65c);color:#655222;font-size:15px;font-weight:700;padding:16px;margin-top:18px;cursor:pointer;box-shadow:0 7px 18px #d7bd5b44}.submit:disabled{opacity:.6}.foot{text-align:center;font-size:11px;color:#aa9c75;margin-top:22px;line-height:1.8}.success{display:none;text-align:center;padding:24px;background:#fff;border:1px solid var(--line);border-radius:20px;margin-top:16px}.success h2{color:var(--deep)}.stepbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}.stepdot{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 3px;text-align:center;font-size:10px;color:#a39775}.stepdot b{display:block;font-size:13px;margin-bottom:3px}.stepdot.active{background:var(--pale);border-color:#d7bd5b;color:var(--deep);font-weight:700}.step-pane{display:none}.step-pane.active{display:block}.step-actions{display:flex;gap:9px;margin-top:16px}.step-actions button{flex:1;border:1px solid var(--line);border-radius:999px;padding:14px;background:#fffdf4;color:var(--ink);font-weight:700;cursor:pointer}.step-actions .next{background:linear-gradient(90deg,#f3df91,#e5c65c);border:0;color:#655222}.bankbox{background:#fff9df;border:1px dashed #dfc66f;border-radius:15px;padding:15px;line-height:1.9;font-size:14px}.agreement{display:block;border:1px solid #eadfb9;border-radius:12px;padding:12px;margin:9px 0;font-size:13px;font-weight:400}.agreement input{width:auto;display:inline-block;margin:0 7px 0 0;vertical-align:middle}
 
-/* Keep the form typography light; only the main brand title uses the display font. */
-body,body *{font-weight:400!important}h1{font-family:"Jua",sans-serif!important;font-weight:400!important}
+/* Slightly smaller, lighter form typography. */
+body,body *{font-weight:400!important}
+h1{font-family:"Jua",sans-serif!important;font-weight:400!important}
+body{font-size:13px}
+.notice{font-size:12px;line-height:1.8}
+.section h2{font-size:14px}
+.field>label{font-size:12px;margin-bottom:6px}
+input,textarea,select{font-size:13px;padding:11px 12px}
+textarea{min-height:82px}
+.chip{font-size:12px;padding:8px 10px}
+.hint,.small-note{font-size:10px;line-height:1.65;color:#a39775;margin-top:6px}
+.total{font-size:12px}
+.total strong{font-size:18px}
+.bankbox{font-size:13px}
+.step-actions button{font-size:12px}
+.submit{font-size:14px}
 </style></head><body><main class="wrap">
 <header class="hero"><div class="bow">୨୧</div><div class="kicker">WELCOME TO</div><h1>Purin Kawa</h1><div class="sub">RANDOM BOX ORDER FORM</div><div class="bow">˚₊‧꒰ა ♡ ໒꒱ ‧₊‧</div></header>
 <div class="notice">
@@ -44,7 +58,7 @@ body,body *{font-weight:400!important}h1{font-family:"Jua",sans-serif!important;
 <label class="chip"><input type="checkbox" name="second" value="치이카와"> 치이카와</label><label class="chip"><input type="checkbox" name="second" value="하치와레"> 하치와레</label><label class="chip"><input type="checkbox" name="second" value="우사기"> 우사기</label><label class="chip"><input type="checkbox" name="second" value="모몽가"> 모몽가</label><label class="chip"><input type="checkbox" name="second" value="랏코"> 랏코</label><label class="chip"><input type="checkbox" name="second" value="쿠리만쥬"> 쿠리만쥬</label><label class="chip"><input type="checkbox" name="second" value="시사"> 시사</label><label class="chip"><input type="checkbox" name="second" value="카니"> 카니</label><label class="chip"><input type="checkbox" name="second" value="기타"> 기타</label>
 </div><div class="hint">최대 2가지까지 선택할 수 있어요.</div></div>
 <div class="field"><label>선호 아이템 (중복 선택 가능)</label><div class="checks" id="preferredItems"><label class="chip"><input type="checkbox" name="preferredItems" value="인형(누이) / 마스코트"> 인형(누이) / 마스코트</label><label class="chip"><input type="checkbox" name="preferredItems" value="키링 / 피규어"> 키링 / 피규어</label><label class="chip"><input type="checkbox" name="preferredItems" value="생활용품류"> 생활용품류</label><label class="chip"><input type="checkbox" name="preferredItems" value="문구류"> 문구류</label></div><div class="hint">원하는 아이템을 여러 개 선택할 수 있어요.</div></div>
-<div class="field"><label>기타 요청사항</label><textarea name="request" placeholder="※ 선호하는 분위기나 추가로 전달할 사항이 있다면 작성해 주세요.&#10;특정 상품 지정은 어려우나 중복 제품의 경우 최대한 제외 가능하오니 필요시 기재해주세요♡"></textarea></div>
+<div class="field"><label>기타 요청사항</label><textarea name="request" placeholder="요청사항을 입력해 주세요."></textarea><div class="small-note">※ 선호하는 분위기나 추가로 전달할 사항이 있다면 작성해 주세요.<br>특정 상품 지정은 어려우나 중복 제품의 경우 최대한 제외 가능하오니 필요시 기재해주세요 ♡</div></div>
 <div class="field"><label>배송 지역 <span class="req">*</span></label><select name="shippingRegion" id="shippingRegion"><option value="일반">일반 지역 (4,000원)</option><option value="제주">제주 지역 (7,000원)</option></select></div><div class="total"><span>예상 결제 금액</span><strong id="priceText">-</strong></div>
 </section>
 <section class="section step-pane" data-step="2"><h2>୨୧ 02. CUSTOMER INFORMATION</h2>
@@ -55,7 +69,7 @@ body,body *{font-weight:400!important}h1{font-family:"Jua",sans-serif!important;
 <section class="section step-pane" data-step="3"><h2>୨୧ 03. PAYMENT</h2>
 <div class="field"><label>입금 계좌</label><div class="bankbox"><b>하나은행</b><br><b style="font-size:17px">164-890884-58207</b><br>예금주: 양세인</div></div>
 <div class="total"><span>상품 금액</span><strong id="productTotal">-</strong></div><div class="total"><span>배송비</span><strong id="shippingTotal">-</strong></div><div class="total"><span>최종 입금 금액</span><strong id="paymentTotal">-</strong></div>
-<p style="font-size:13px;line-height:1.9;margin-top:16px">입금이 완료되어야 주문이 최종 확정됩니다.<br>주문서 제출만으로 주문이 확정되는 것은 아니며, 입금 확인 후 준비가 시작됩니다.<br>입금 확인 후 2일 이내 인스타그램 DM으로 주문 확정 안내를 드립니다.</p></section>
+<div class="small-note" style="margin-top:12px">※ 입금이 완료되어야 주문이 최종 확정됩니다.<br>주문서 제출만으로 주문이 확정되는 것은 아니며, 입금 확인 후 준비가 시작됩니다.<br>입금 확인 후 2일 이내 인스타그램 DM으로 주문 확정 안내를 드립니다.</div></section>
 <section class="section step-pane" data-step="4"><h2>୨୧ 04. FINAL CHECK</h2><p style="font-size:13px;line-height:1.8">아래 내용을 모두 확인해 주세요 ♡</p>
 <label class="agreement"><input type="checkbox" name="agreeDelivery" value="동의" required> 준비 기간 포함 배송까지 약 2~3주 소요되는 점을 확인했습니다.</label>
 <label class="agreement"><input type="checkbox" name="agreeRandom" value="동의" required> 랜덤 구성으로 진행되며, 특정 상품 지정 및 사전 구성 공개가 어려운 점을 확인했습니다.</label>
