@@ -95,7 +95,7 @@ function render(orders){
    '<label>택배사<span class="carrier-fixed">한진택배</span></label>'+
    '<label>운송장번호<input data-field="tracking" value="'+esc(o['운송장번호'])+'" placeholder="운송장번호"></label></div>'+
    '<button class="save-btn" type="button" data-action="delivery">배송 정보 저장 ♡</button></article>';
-
+ }).join('');
 }
 async function refreshOrders(){const data=await serverCall('getAdminData',[password]);render(data.orders||[]);}
 el('loginBtn').addEventListener('click',login);
