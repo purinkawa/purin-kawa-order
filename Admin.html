@@ -59,23 +59,25 @@ function esc(value){
 function render(orders){
  const root=el('orders');
  if(!Array.isArray(orders)) throw new Error('주문 목록 형식 오류');
- if(!orders.length){root.textContent='아직 주문이 없습니다. 스프레드시트 Orders 시트의 2행부터 주문 데이터가 있는지 확인해 주세요.';return;}
+ if(!orders.length){root.textContent='아직 주문이 없습니다. 새 주문이 접수되면 여기에 표시돼요.';return;}
  root.innerHTML=orders.slice().reverse().map(function(o){
   const id=String(o['주문번호']||'');
   return `<div class="item" data-order="${esc(id)}">
    <b>${esc(id)} · ${esc(o['인스타그램'])}</b><br>
-   상품: ${esc(o['박스금액'])}원 / 최애 ${esc(o['최애 캐릭터'])} / 차애 ${esc(o['차애 캐릭터'])}<br>
-   최종 금액: ${Number(o['최종결제금액']||0).toLocaleString('ko-KR')}원<br>
+   접수: ${esc(o['접수시간'])}<br>
+   상품: ${Number(o['박스금액']||0).toLocaleString('ko-KR')}원 × ${esc(o['수량'])}<br>
+   최애: ${esc(o['최애 캐릭터'])} / 차애: ${esc(o['차애 캐릭터'])}<br>
+   선호 아이템: ${esc(o['선호 아이템'])}<br>요청사항: ${esc(o['요청사항'])}<br>
+   최종 결제금액: ${Number(o['최종결제금액']||0).toLocaleString('ko-KR')}원<br>
    결제: ${esc(o['결제상태'])} · 배송: ${esc(o['배송상태']||'배송 전')}<br>
-   배송지: ${esc(o['받는분'])} ${esc(o['연락처'])}<br>${esc(o['주소'])} ${esc(o['상세주소'])}<br>
+   받는분: ${esc(o['받는분'])} / ${esc(o['연락처'])}<br>주소: ${esc(o['주소'])}<br>
    <button type="button" data-action="copy" data-url="${esc(o.orderUrl)}">개별 주문서 링크 복사</button>
    ${o['결제상태']==='입금 전'?'<button type="button" data-action="paid">입금 확인 처리</button>':'<br>입금 확인 완료'}
    <div class="grid">
     <label>배송 상태<select data-field="status"><option ${((o['배송상태']||'배송 전')==='배송 전')?'selected':''}>배송 전</option><option ${o['배송상태']==='배송 준비 중'?'selected':''}>배송 준비 중</option><option ${o['배송상태']==='배송 완료'?'selected':''}>배송 완료</option></select></label>
     <label>택배사<input data-field="carrier" value="${esc(o['택배사'])}" placeholder="예: 우체국택배"></label>
     <label>운송장번호<input data-field="tracking" value="${esc(o['운송장번호'])}" placeholder="운송장번호"></label>
-   </div>
-   <button type="button" data-action="delivery">배송 정보 저장</button>
+   </div><button type="button" data-action="delivery">배송 정보 저장</button>
   </div>`;
  }).join('');
 }
