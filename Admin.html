@@ -16,7 +16,7 @@
 <p id="msg" role="status">비밀번호를 입력해 주세요.</p>
 </section>
 <div id="app" style="display:none">
-<section class="panel"><h2>주문 및 배송 관리</h2><div id="orders"></div></section>
+<section class="panel"><h2>주문 및 배송 관리</h2><p id="adminMsg" role="status">주문 데이터를 불러오는 중...</p><div id="orders"></div></section>
 </div>
 <script>
 (function(){
@@ -41,8 +41,14 @@ async function login(){
   const data=await serverCall('getAdminData',[password]);
   el('login').style.display='none';
   el('app').style.display='block';
-  render(data.orders||[]);
- }catch(error){showError(msg,error);}
+  const list=data && data.orders;
+  if(!Array.isArray(list)) throw new Error('서버 응답 형식이 예상과 달라요. 주문 목록이 배열로 전달되지 않았습니다.');
+  el('adminMsg').textContent='주문 데이터 '+list.length+'건을 확인했어요.';
+  render(list);
+ }catch(error){
+  if(el('app').style.display==='block') showError(el('adminMsg'),error);
+  else showError(msg,error);
+ }
  finally{btn.disabled=false;}
 }
 function esc(value){
@@ -52,7 +58,8 @@ function esc(value){
 }
 function render(orders){
  const root=el('orders');
- if(!orders.length){root.textContent='아직 주문이 없습니다.';return;}
+ if(!Array.isArray(orders)) throw new Error('주문 목록 형식 오류');
+ if(!orders.length){root.textContent='아직 주문이 없습니다. 스프레드시트 Orders 시트의 2행부터 주문 데이터가 있는지 확인해 주세요.';return;}
  root.innerHTML=orders.slice().reverse().map(function(o){
   const id=String(o['주문번호']||'');
   return `<div class="item" data-order="${esc(id)}">
