@@ -4,11 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-*{box-sizing:border-box}body{background:#fffbea;color:#5b5036;font-family:Arial,sans-serif;max-width:850px;margin:25px auto;padding:15px}.panel{background:white;border:1px solid #eadfb9;border-radius:18px;padding:18px;margin:14px 0}h1,h2{color:#b79539}label{display:block;margin:12px 0 5px}input,select{width:100%;padding:11px;border:1px solid #eadfb9;border-radius:9px;margin-top:5px}button{padding:10px 15px;border:0;border-radius:18px;background:#edd477;margin:5px;cursor:pointer}.item{border-top:1px solid #eadfb9;padding:14px 0;line-height:1.7}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:520px){.grid{grid-template-columns:1fr}}button:disabled{opacity:.6;cursor:wait}
+@import url('https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&family=Nunito:wght@400;600;700&display=swap');
+:root{--deep:#a98528;--pale:#fff9df;--ink:#5b5036;--line:#f0e2ad}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#fffbea,#fff 55%,#fff7d8);font-family:"Nunito","Gowun Dodum",sans-serif;color:var(--ink);font-size:14px}
+.wrap{max-width:980px;margin:0 auto;padding:26px 18px 56px}.hero,.panel{background:#ffffffeb;border:1px solid var(--line);border-radius:24px;padding:24px;margin:14px 0;box-shadow:0 8px 28px #d7bd5b12}.hero{text-align:center;padding:28px 18px}.bow{font-size:24px;color:#d5b84f}.kicker{font-size:11px;letter-spacing:3px;color:var(--deep)}
+h1{font:30px "Jua",sans-serif;color:#b79539;margin:8px 0}h2{font:20px "Jua",sans-serif;color:var(--deep);margin:0 0 12px}p{line-height:1.7}#adminMsg{background:var(--pale);border-radius:14px;padding:12px 15px;margin:12px 0 20px}
+.item{border:1px solid var(--line);border-radius:20px;background:#fff;padding:20px;margin:16px 0;line-height:1.7;box-shadow:0 4px 15px #d7bd5b12}
+.order-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:13px;border-bottom:1px dashed var(--line);margin-bottom:14px}.order-id{font:19px "Jua",sans-serif;color:#6b592f}.pill{display:inline-block;border-radius:99px;background:#fff5cf;color:#98761f;padding:5px 11px;font-size:12px}
+.info-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.info{background:#fffdf5;border:1px solid #f4ebd1;border-radius:13px;padding:10px 12px;min-width:0}.info.wide{grid-column:1/-1}.info small{display:block;color:#a39775;font-size:10px;margin-bottom:3px}.info strong{display:block;font-weight:600;overflow-wrap:anywhere}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}label{display:block;font-size:12px;color:#8d7848}
+input,select{width:100%;padding:12px;border:1px solid #eadfb9;border-radius:12px;margin-top:6px;background:#fffdfb;color:var(--ink);font:14px "Nunito","Gowun Dodum",sans-serif}
+button{padding:11px 16px;border:0;border-radius:99px;background:#edd477;color:#655222;font:14px "Gowun Dodum",sans-serif;cursor:pointer}button:disabled{opacity:.6;cursor:wait}.save-btn{margin-top:13px}.carrier-fixed{display:block;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff9df;color:#80682c;font-weight:700}
+@media(max-width:650px){.wrap{padding:14px 12px 36px}.hero,.panel{padding:18px}.grid,.info-grid{grid-template-columns:1fr}.info.wide{grid-column:auto}.order-id{font-size:16px}}
 </style>
 </head>
-<body>
-<h1>Purin Kawa Admin ୨୧</h1>
+<body><main class="wrap">
+<header class="hero"><div class="bow">୨୧</div><div class="kicker">PURIN KAWA · ORDER MANAGEMENT</div><h1>Purin Kawa Admin</h1><div class="bow">˚₊‧꒰ა ♡ ໒꒱ ‧₊‧</div></header>
 <section class="panel" id="login">
 <h2>관리자 로그인</h2>
 <input id="pw" type="password" placeholder="관리자 비밀번호" autocomplete="current-password">
@@ -62,24 +73,29 @@ function render(orders){
  if(!orders.length){root.textContent='아직 주문이 없습니다. 새 주문이 접수되면 여기에 표시돼요.';return;}
  root.innerHTML=orders.slice().reverse().map(function(o){
   const id=String(o['주문번호']||'');
-  return `<div class="item" data-order="${esc(id)}">
-   <b>${esc(id)} · ${esc(o['인스타그램'])}</b><br>
-   접수: ${esc(o['접수시간'])}<br>
-   상품: ${Number(o['박스금액']||0).toLocaleString('ko-KR')}원 × ${esc(o['수량'])}<br>
-   최애: ${esc(o['최애 캐릭터'])} / 차애: ${esc(o['차애 캐릭터'])}<br>
-   선호 아이템: ${esc(o['선호 아이템'])}<br>요청사항: ${esc(o['요청사항'])}<br>
-   최종 결제금액: ${Number(o['최종결제금액']||0).toLocaleString('ko-KR')}원<br>
-   결제: ${esc(o['결제상태'])} · 배송: ${esc(o['배송상태']||'배송 전')}<br>
-   받는분: ${esc(o['받는분'])} / ${esc(o['연락처'])}<br>주소: ${esc(o['주소'])}<br>
-   <button type="button" data-action="copy" data-url="${esc(o.orderUrl)}">개별 주문서 링크 복사</button>
-   ${o['결제상태']==='입금 전'?'<button type="button" data-action="paid">입금 확인 처리</button>':'<br>입금 확인 완료'}
-   <div class="grid">
-    <label>배송 상태<select data-field="status"><option ${((o['배송상태']||'배송 전')==='배송 전')?'selected':''}>배송 전</option><option ${o['배송상태']==='배송 준비 중'?'selected':''}>배송 준비 중</option><option ${o['배송상태']==='배송 완료'?'selected':''}>배송 완료</option></select></label>
-    <label>택배사<input data-field="carrier" value="${esc(o['택배사'])}" placeholder="예: 우체국택배"></label>
-    <label>운송장번호<input data-field="tracking" value="${esc(o['운송장번호'])}" placeholder="운송장번호"></label>
-   </div><button type="button" data-action="delivery">배송 정보 저장</button>
-  </div>`;
- }).join('');
+  const status=o['배송상태']||'배송 전';
+  const options=['배송 전','배송 준비 중','배송중','배송 완료'];
+  return '<article class="item" data-order="'+esc(id)+'">'+
+   '<div class="order-head"><div class="order-id">'+esc(id)+'</div><span class="pill">'+esc(o['인스타그램'])+'</span></div>'+
+   '<div class="info-grid">'+
+   '<div class="info"><small>접수 시간</small><strong>'+esc(o['접수시간'])+'</strong></div>'+
+   '<div class="info"><small>상품 금액</small><strong>'+Number(o['박스금액']||0).toLocaleString('ko-KR')+'원 × '+esc(o['수량'])+'</strong></div>'+
+   '<div class="info"><small>최애 캐릭터</small><strong>'+esc(o['최애 캐릭터'])+'</strong></div>'+
+   '<div class="info"><small>차애 캐릭터</small><strong>'+esc(o['차애 캐릭터'])+'</strong></div>'+
+   '<div class="info wide"><small>선호 아이템</small><strong>'+esc(o['선호 아이템'])+'</strong></div>'+
+   '<div class="info wide"><small>요청사항</small><strong>'+esc(o['요청사항'])+'</strong></div>'+
+   '<div class="info"><small>최종 결제금액</small><strong>'+Number(o['최종결제금액']||0).toLocaleString('ko-KR')+'원</strong></div>'+
+   '<div class="info"><small>결제 상태 · 배송 상태</small><strong>'+esc(o['결제상태'])+' · '+esc(status)+'</strong></div>'+
+   '<div class="info"><small>받는 분</small><strong>'+esc(o['받는분'])+'</strong></div>'+
+   '<div class="info"><small>연락처</small><strong>'+esc(o['연락처'])+'</strong></div>'+
+   '<div class="info wide"><small>배송 주소</small><strong>'+esc(o['주소'])+'</strong></div></div>'+
+   '<div class="actions"><button type="button" data-action="copy" data-url="'+esc(o.orderUrl)+'">개별 주문서 링크 복사 ♡</button>'+
+   (o['결제상태']==='입금 전'?'<button type="button" data-action="paid">입금 확인 처리</button>':'<span class="pill">입금 확인 완료</span>')+'</div>'+
+   '<div class="grid"><label>배송 상태<select data-field="status">'+options.map(x=>'<option '+(status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
+   '<label>택배사<span class="carrier-fixed">한진택배</span></label>'+
+   '<label>운송장번호<input data-field="tracking" value="'+esc(o['운송장번호'])+'" placeholder="운송장번호"></label></div>'+
+   '<button class="save-btn" type="button" data-action="delivery">배송 정보 저장 ♡</button></article>';
+
 }
 async function refreshOrders(){const data=await serverCall('getAdminData',[password]);render(data.orders||[]);}
 el('loginBtn').addEventListener('click',login);
@@ -95,7 +111,7 @@ el('orders').addEventListener('click',async function(event){
   }else if(action==='paid'){
    await serverCall('markOrderPaid',[password,id]);await refreshOrders();alert('입금 확인 완료!');
   }else if(action==='delivery'){
-   await serverCall('updateOrder',[password,id,item.querySelector('[data-field="status"]').value,item.querySelector('[data-field="carrier"]').value,item.querySelector('[data-field="tracking"]').value]);await refreshOrders();alert('배송 정보 저장 완료! 구매자 페이지에도 반영돼요.');
+   await serverCall('updateOrder',[password,id,item.querySelector('[data-field="status"]').value,'한진택배',item.querySelector('[data-field="tracking"]').value]);await refreshOrders();alert('배송 정보 저장 완료! 구매자 페이지에도 반영돼요.');
   }
  }catch(error){alert((error&&error.message)?error.message:String(error));}
 });
