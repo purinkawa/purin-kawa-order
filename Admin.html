@@ -16,7 +16,6 @@
 <p id="msg" role="status">비밀번호를 입력해 주세요.</p>
 </section>
 <div id="app" style="display:none">
-<section class="panel"><h2>계좌정보 설정</h2><p>계좌정보는 공개 홈페이지에 표시되지 않아요.</p><label>은행명</label><input id="bn"><label>계좌번호</label><input id="ba"><label>예금주</label><input id="bh"><button id="saveBankBtn" type="button">계좌정보 저장</button><p id="bm"></p></section>
 <section class="panel"><h2>주문 및 배송 관리</h2><div id="orders"></div></section>
 </div>
 <script>
@@ -42,9 +41,6 @@ async function login(){
   const data=await serverCall('getAdminData',[password]);
   el('login').style.display='none';
   el('app').style.display='block';
-  el('bn').value=data.bank.name||'';
-  el('ba').value=data.bank.account||'';
-  el('bh').value=data.bank.holder||'';
   render(data.orders||[]);
  }catch(error){showError(msg,error);}
  finally{btn.disabled=false;}
@@ -79,11 +75,6 @@ function render(orders){
 async function refreshOrders(){const data=await serverCall('getAdminData',[password]);render(data.orders||[]);}
 el('loginBtn').addEventListener('click',login);
 el('pw').addEventListener('keydown',function(event){if(event.key==='Enter')login();});
-el('saveBankBtn').addEventListener('click',async function(){
- const msg=el('bm');msg.textContent='저장 중...';
- try{await serverCall('saveBankSettings',[password,{name:el('bn').value,account:el('ba').value,holder:el('bh').value}]);msg.textContent='계좌정보 저장 완료';}
- catch(error){showError(msg,error);}
-});
 el('orders').addEventListener('click',async function(event){
  const button=event.target.closest('button[data-action]');if(!button)return;
  const item=button.closest('[data-order]'),id=item.dataset.order,action=button.dataset.action;
