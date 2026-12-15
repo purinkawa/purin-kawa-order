@@ -111,7 +111,9 @@ el('orders').addEventListener('click',async function(event){
    try{await navigator.clipboard.writeText(url);alert('개별 주문서 링크를 복사했어요. DM으로 전달해 주세요 ♡');}
    catch(error){window.prompt('아래 링크를 복사해 주세요.',url);}
   }else if(action==='cancel'){
-   if(!confirm('이 주문을 취소 처리할까요? 취소하면 정원에서 제외되어 새 주문을 받을 수 있어요.'))return;\n   await serverCall('markOrderCancelled',[password,id]);await refreshOrders();alert('주문 취소 처리 완료! 정원이 갱신됐어요.');\n  }else if(action==='paid'){
+   if(!confirm('이 주문을 취소 처리할까요? 취소하면 정원에서 제외되어 새 주문을 받을 수 있어요.'))return;
+   await serverCall('markOrderCancelled',[password,id]);await refreshOrders();alert('주문 취소 처리 완료! 정원이 갱신됐어요.');
+  }else if(action==='paid'){
    await serverCall('markOrderPaid',[password,id]);await refreshOrders();alert('입금 확인 완료!');
   }else if(action==='delivery'){
    await serverCall('updateOrder',[password,id,item.querySelector('[data-field="status"]').value,'한진택배',item.querySelector('[data-field="tracking"]').value]);await refreshOrders();alert('배송 정보 저장 완료! 구매자 페이지에도 반영돼요.');
