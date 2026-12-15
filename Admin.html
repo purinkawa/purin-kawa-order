@@ -55,7 +55,7 @@ async function login(){
   el('app').style.display='block';
   const list=data && data.orders;
   if(!Array.isArray(list)) throw new Error('서버 응답 형식이 예상과 달라요. 주문 목록이 배열로 전달되지 않았습니다.');
-  el('adminMsg').textContent='주문 데이터 '+list.length+'건을 확인했어요.';
+  el('adminMsg').textContent='현재 접수 '+(data.capacity?data.capacity.accepted: list.length)+' / 25명 · 취소 주문은 정원에서 제외돼요.';
   render(list);
  }catch(error){
   if(el('app').style.display==='block') showError(el('adminMsg'),error);
@@ -91,7 +91,8 @@ function render(orders){
    '<div class="info"><small>연락처</small><strong>'+esc(o['연락처'])+'</strong></div>'+
    '<div class="info wide"><small>배송 주소</small><strong>'+esc(o['주소'])+'</strong></div></div>'+
    '<div class="actions"><button type="button" data-action="copy" data-url="'+esc(o.orderUrl)+'">개별 주문서 링크 복사 ♡</button>'+
-   (o['결제상태']==='입금 전'?'<button type="button" data-action="paid">입금 확인 처리</button>':'<span class="pill">입금 확인 완료</span>')+'</div>'+
+   (o['결제상태']==='입금 전'?'<button type="button" data-action="paid">입금 확인 처리</button>':'<span class="pill">'+(o['결제상태']==='주문 취소'?'주문 취소':'입금 확인 완료')+'</span>')+
+   (o['결제상태']==='주문 취소'?'':'<button type="button" data-action="cancel">주문 취소 처리</button>')+'</div>'+
    '<div class="grid"><label>배송 상태<select data-field="status">'+options.map(x=>'<option '+(status===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
    '<label>택배사<span class="carrier-fixed">한진택배</span></label>'+
    '<label>운송장번호<input data-field="tracking" value="'+esc(o['운송장번호'])+'" placeholder="운송장번호"></label></div>'+
@@ -109,7 +110,7 @@ el('orders').addEventListener('click',async function(event){
    const url=button.dataset.url||'';
    try{await navigator.clipboard.writeText(url);alert('개별 주문서 링크를 복사했어요. DM으로 전달해 주세요 ♡');}
    catch(error){window.prompt('아래 링크를 복사해 주세요.',url);}
-  }else if(action==='paid'){
+  }else if(action==='cancel'){\n   if(!confirm('이 주문을 취소 처리할까요? 취소하면 정원에서 제외되어 새 주문을 받을 수 있어요.'))return;\n   await serverCall('markOrderCancelled',[password,id]);await refreshOrders();alert('주문 취소 처리 완료! 정원이 갱신됐어요.');\n  }else if(action==='paid'){
    await serverCall('markOrderPaid',[password,id]);await refreshOrders();alert('입금 확인 완료!');
   }else if(action==='delivery'){
    await serverCall('updateOrder',[password,id,item.querySelector('[data-field="status"]').value,'한진택배',item.querySelector('[data-field="tracking"]').value]);await refreshOrders();alert('배송 정보 저장 완료! 구매자 페이지에도 반영돼요.');
