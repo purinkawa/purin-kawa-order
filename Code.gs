@@ -5,6 +5,7 @@ function doPost(e){const lock=LockService.getScriptLock();try{const d=e&&e.param
 function orderPage_(t){const o=find_(t);if(!o)return html_('<h2>주문을 찾을 수 없어요.</h2>');return renderOrder_(o);}
 function renderOrder_(o){
  const paid=o['결제상태']==='입금 확인',delivery=o['배송상태']||'배송 전';
+ const digits=String(o['연락처']||'').replace(/\\D/g,'');
  let b='<header class="hero"><div class="bow">୨୧</div><div class="kicker">MY RANDOM BOX ORDER</div><h1>Purin Kawa</h1><h2>'+esc_(o['인스타그램'])+' 님의 주문서 ♡</h2><p class="hint">ORDER NO. '+esc_(o['주문번호'])+'</p><div class="status"><span>입금 상태</span><b class="'+(paid?'ok':'wait')+'">'+(paid?'입금 확인 완료':'입금 확인 대기')+'</b></div><div class="status"><span>배송 상태</span><b class="'+(delivery==='배송 완료'?'ok':'wait')+'">'+esc_(delivery)+'</b></div></header>';
  b+='<nav class="order-tabs" aria-label="주문 정보 탭"><button type="button" class="order-tab active" data-tab="1">ORDER</button><button type="button" class="order-tab" data-tab="2">PAYMENT</button><button type="button" class="order-tab" data-tab="3">CUSTOMER</button><button type="button" class="order-tab" data-tab="4">DELIVERY</button></nav>';
  b+='<section class="panel order-tab-panel active" data-tab-panel="1"><h2>୨୧ 01. ORDER DETAILS</h2>'+row_('인스타그램',o['인스타그램'])+row_('주문 희망금액',won_(o['박스금액']))+row_('최애 캐릭터',o['최애 캐릭터'])+row_('차애 캐릭터',o['차애 캐릭터'])+row_('선호 아이템',o['선호 아이템'])+row_('기타 요청사항',o['요청사항'])+(!paid?'<button type="button" class="main edit-toggle" data-edit="order">주문 내용 수정하기 ♡</button>':'')+'<form class="inline-edit" id="edit-order" method="post" action="'+esc_(ScriptApp.getService().getUrl())+'" style="display:none"><input type="hidden" name="action" value="editOrder"><input type="hidden" name="orderNo" value="'+esc_(o['주문번호'])+'"><input type="hidden" name="phoneLast4" value="'+esc_(digits.slice(-4))+'"><label>최애 캐릭터<input name="favorite" required value="'+esc_(o['최애 캐릭터'])+'"></label><label>차애 캐릭터<input name="second" value="'+esc_(o['차애 캐릭터'])+'"></label><label>선호 아이템<input name="preferredItems" value="'+esc_(o['선호 아이템'])+'"></label><label>기타 요청사항<textarea name="request" rows="3">'+esc_(o['요청사항'])+'</textarea></label><button class="main" type="submit" style="width:100%">수정 내용 저장하기 ♡</button></form></section>';
@@ -12,50 +13,7 @@ function renderOrder_(o){
  b+='<section class="panel order-tab-panel" data-tab-panel="3"><h2>୨୧ 03. CUSTOMER INFORMATION</h2>'+row_('받는 분',o['받는분'])+row_('연락처',o['연락처'])+row_('주소',o['주소'])+'</section>';
  b+='<section class="panel order-tab-panel" data-tab-panel="4"><h2>୨୧ 04. DELIVERY STATUS</h2>'+row_('배송 상태',delivery)+row_('택배사',o['택배사']||'미등록')+row_('운송장번호',o['운송장번호']||'미등록')+'<p class="hint">관리자가 배송 정보를 업데이트하면 이 페이지에도 반영됩니다.</p></section>';
  b+='<p class="hint center">주문 정보가 변경되면 이 페이지를 새로고침해 주세요 ♡</p><p class="hint center">이 링크는 '+esc_(o['인스타그램'])+' 님의 개인 주문 확인 페이지입니다. 다른 사람과 공유하지 마세요.</p>';
- b+='<script>(function(){var tabs=document.querySelectorAll(".order-tab"),panels=document.querySelectorAll(".order-tab-panel");tabs.forEach(function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-tab");tabs.forEach(function(x){x.classList.toggle("active",x===btn);});panels.forEach(function(x){x.classList.toggle("active",x.getAttribute("data-tab-panel")===n);});window.scrollTo({top:0,behavior:"smooth"});});});})();<\/script>';
- return html_(b);
-}
-function lookupPage_(){
- const b='<header class="hero"><div class="bow">୨୧</div><div class="kicker">PURIN KAWA</div><h1>MY ORDER</h1><p>주문번호와 연락처 뒤 4자리를 입력해 주세요 ♡</p></header><section class="panel"><form method="post" action="'+esc_(ScriptApp.getService().getUrl())+'"><input type="hidden" name="action" value="lookupOrder"><label>주문번호<input name="orderNo" placeholder="PK-261215-XXXXXX" required maxlength="18" autocomplete="off"></label><label>연락처 뒤 4자리<input name="phoneLast4" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234" required autocomplete="off"></label><button class="main" type="submit" style="width:100%;font:inherit;cursor:pointer">내 주문 확인하기 ♡</button></form><p class="hint center">주문 접수 시 입력한 연락처의 마지막 4자리예요.</p></section>';
- return html_(b);
-}
-function lookupOrder_(d){
- const id=String(d.orderNo||'').trim().toUpperCase(),last4=String(d.phoneLast4||'').replace(/\D/g,'');
- if(!/^PK-\d{6}-[A-F0-9]{6}$/.test(id)||!/^\d{4}$/.test(last4))return html_('<h2>주문번호 또는 연락처를 확인해 주세요.</h2><p><a href="'+esc_(ScriptApp.getService().getUrl()+'?page=lookup')+'">다시 입력하기</a></p>');
- const o=findById_(id),phone=String(o&&o['연락처']||'').replace(/\D/g,'');
- if(!o||phone.slice(-4)!==last4)return html_('<div class="hero"><h1>주문을 찾을 수 없어요 ♡</h1><p>주문번호 또는 연락처 뒤 4자리를 다시 확인해 주세요.</p><a class="main" href="'+esc_(ScriptApp.getService().getUrl()+'?page=lookup')+'">다시 입력하기</a></div>');
- return renderOrder_(o);
-}
-function editOrder_(d){
- const id=String(d.orderNo||'').trim().toUpperCase(),last4=String(d.phoneLast4||'').replace(/\\D/g,'');
- if(!/^PK-\\d{6}-[A-F0-9]{6}$/.test(id)||!/^\\d{4}$/.test(last4))return html_('<h2>주문 확인 정보가 올바르지 않습니다.</h2>');
- const lock=LockService.getScriptLock();
- try{
-  lock.waitLock(30000);
-  const o=findById_(id),phone=String(o&&o['연락처']||'').replace(/\\D/g,'');
-  if(!o||phone.slice(-4)!==last4)return html_('<h2>주문을 찾을 수 없어요.</h2>');
-  const sh=getSheet_(),h=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];
-  const set=(key,value)=>{const col=h.indexOf(key);if(col>=0)sh.getRange(o._row,col+1).setValue(value);};
-  if(o['결제상태']!=='입금 확인'&&Object.prototype.hasOwnProperty.call(d,'favorite')){
-   if(!d.favorite)throw Error('최애 캐릭터를 입력해 주세요.');
-   set('최애 캐릭터',String(d.favorite).slice(0,100));
-   set('차애 캐릭터',String(d.second||'').slice(0,100));
-   set('선호 아이템',String(d.preferredItems||'').slice(0,300));
-   set('요청사항',String(d.request||'').slice(0,1000));
-  }
-  if((o['배송상태']||'배송 전')==='배송 전'&&Object.prototype.hasOwnProperty.call(d,'recipient')){
-   if(!d.recipient||!d.phone||!d.address)throw Error('받는 분, 연락처, 주소를 모두 입력해 주세요.');
-   set('받는분',String(d.recipient).slice(0,100));
-   set('연락처',String(d.phone).slice(0,30));
-   set('주소',String(d.address).slice(0,500));
-  }
-  const updated=findById_(id);
-  return renderOrder_(updated);
- }catch(err){return html_('<h2>수정 중 문제가 발생했어요.</h2><p>'+esc_(String(err.message||err))+'</p>');}
- finally{if(lock.hasLock())lock.releaseLock();}
-}
-function row_(k,v){return '<div class="row"><span>'+esc_(k)+'</span><b>'+esc_(v==null||v===''?'-':v)+'</b></div>';}
-function addressSave_(d){const o=find_(d.t);if(!o||o['결제상태']!=='입금 확인')return html_('<h2>입금 확인 전이거나 주문 링크가 올바르지 않습니다.</h2>');const sh=getSheet_(),hs=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];[['받는분',d.recipient],['연락처',d.phone],['우편번호',d.postalCode],['주소',d.address],['상세주소',d.detailAddress]].forEach(x=>sh.getRange(o._row,hs.indexOf(x[0])+1).setValue(x[1]||''));return HtmlService.createHtmlOutput('<meta charset="utf-8"><script>location.replace('+JSON.stringify(ScriptApp.getService().getUrl()+'?page=order&t='+d.t)+' )</script><p>배송지를 저장했어요. 페이지를 새로고침해 주세요.</p>');}
+ b+='<script>(function(){var tabs=document.querySelectorAll(".order-tab"),panels=document.querySelectorAll(".order-tab-panel");tabs.forEach(function(btn){btn.addEventListener("click",function(){var n=btn.getAttribute("data-tab");tabs.forEach(function(x){x.classList.toggle("active",x===btn);});panels.forEach(function(x){x.classList.toggle("active",x.getAttribute("data-tab-panel")===n);});window.scrollTo({top:0,behavior:"smooth"});});});document.querySelectorAll(".edit-toggle").forEach(function(btn){btn.addEventListener("click",function(){var f=document.getElementById("edit-"+btn.getAttribute("data-edit"));if(f)f.style.display=f.style.display==="none"?"block":"none";});});})();<\\/</script><p>배송지를 저장했어요. 페이지를 새로고침해 주세요.</p>');}
 function getAdminData(p){auth_(p);const sh=getSheet_(),v=sh.getDataRange().getValues(),h=v[0];const orders=v.slice(1).filter(r=>r.some(x=>x!==''&&x!==null)).map((r,i)=>{const o={_row:i+2};h.forEach((k,j)=>{const value=r[j];o[k]=value instanceof Date?Utilities.formatDate(value,Session.getScriptTimeZone(),'M/d HH:mm'):value;});o.orderUrl=o['개별 주문서 링크']||'';return o;});return {orders:orders,capacity:getCapacity_()};}
 function updateOrder(p,id,delivery,courier,tracking){auth_(p);const o=findById_(id);if(!o)throw Error('주문을 찾을 수 없습니다.');const sh=getSheet_(),h=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];[['배송상태',delivery],['택배사','한진택배'],['운송장번호',tracking||'']].forEach(x=>sh.getRange(o._row,h.indexOf(x[0])+1).setValue(x[1]));return {ok:true};}
 function markOrderCancelled(p,id){auth_(p);const o=findById_(id);if(!o)throw Error('주문을 찾을 수 없습니다.');const sh=getSheet_(),h=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];sh.getRange(o._row,h.indexOf('결제상태')+1).setValue(CANCEL_STATUS);return {ok:true,capacity:getCapacity_()};}
