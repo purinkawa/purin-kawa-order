@@ -28,12 +28,12 @@ function lookupOrder_(d){
  return renderOrder_(o);
 }
 function editOrder_(d){
- const id=String(d.orderNo||'').trim().toUpperCase(),last4=String(d.phoneLast4||'').replace(/\\D/g,'');
- if(!/^PK-\\d{6}-[A-F0-9]{6}$/.test(id)||!/^\\d{4}$/.test(last4))return html_('<h2>주문 확인 정보가 올바르지 않습니다.</h2>');
+ const id=String(d.orderNo||'').trim().toUpperCase(),last4=String(d.phoneLast4||'').replace(/\D/g,'');
+ if(!/^PK-\d{6}-[A-F0-9]{6}$/.test(id)||!/^\d{4}$/.test(last4))return html_('<h2>주문 확인 정보가 올바르지 않습니다.</h2>');
  const lock=LockService.getScriptLock();
  try{
   lock.waitLock(30000);
-  const o=findById_(id),phone=String(o&&o['연락처']||'').replace(/\\D/g,'');
+  const o=findById_(id),phone=String(o&&o['연락처']||'').replace(/\D/g,'');
   if(!o||phone.slice(-4)!==last4)return html_('<h2>주문을 찾을 수 없어요.</h2>');
   const sh=getSheet_(),h=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];
   const set=(key,value)=>{const col=h.indexOf(key);if(col>=0)sh.getRange(o._row,col+1).setValue(value);};
