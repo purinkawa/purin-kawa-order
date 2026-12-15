@@ -1,7 +1,7 @@
 const ORDER_SHEET='Orders', SHIPPING_GENERAL=4000, SHIPPING_JEJU=7000, MAX_ORDERS=25, CANCEL_STATUS='주문 취소';
 const HEADERS=['주문번호','접수시간','박스금액','수량','최애 캐릭터','차애 캐릭터','선호 아이템','요청사항','인스타그램','최종결제금액','결제상태','받는분','연락처','주소','배송상태','택배사','운송장번호','개별 주문서 링크'];
 function doGet(e){const p=e&&e.parameter||{};if(p.action==='capacity'){const cb=/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(p.callback||'')?p.callback:'callback';return ContentService.createTextOutput(cb+'('+JSON.stringify(getCapacity_())+');').setMimeType(ContentService.MimeType.JAVASCRIPT);}if(p.action==='bankInfo'){const cb=/^[A-Za-z_$][0-9A-Za-z_$]*$/.test(p.callback||'')?p.callback:'callback';const x=PropertiesService.getScriptProperties();const data={name:x.getProperty('BANK_NAME')||'',account:x.getProperty('BANK_ACCOUNT')||'',holder:x.getProperty('BANK_HOLDER')||''};return ContentService.createTextOutput(cb+'('+JSON.stringify(data)+');').setMimeType(ContentService.MimeType.JAVASCRIPT);}if(p.page==='admin')return HtmlService.createHtmlOutputFromFile('Admin').setTitle('Purin Kawa Admin');if(p.page==='order')return orderPage_(p.t);if(p.page==='lookup')return lookupPage_();return HtmlService.createHtmlOutput('Purin Kawa');}
-function doPost(e){const lock=LockService.getScriptLock();try{const d=e&&e.parameter||{};if(d.action==='saveAddress')return addressSave_(d);if(d.action==='lookupOrder')return lookupOrder_(d);const price=Number(d.boxPrice),qty=1;if(!Number.isFinite(price)||price<1)throw Error('주문 희망금액을 확인해 주세요.');if(!d.instagram||!d.favorite||!d.recipient||!d.phone||!d.address||d.noticeAgree!=='동의'||d.privacyAgree!=='동의'||d.agreeDelivery!=='동의'||d.agreeRandom!=='동의'||d.agreeCondition!=='동의'||d.agreeInfo!=='동의')throw Error('필수 주문 정보와 최종 확인 항목을 모두 입력해 주세요.');const region=d.shippingRegion==='제주'?'제주':'일반',fee=region==='제주'?SHIPPING_JEJU:SHIPPING_GENERAL,total=price*qty+fee;lock.waitLock(30000);const sh=getSheet_();if(getCapacity_().accepted>=MAX_ORDERS)return html_('<div class="hero"><h1>주문 접수가 마감되었습니다 ♡</h1><p>준비된 25건의 주문이 모두 접수되었어요.</p></div>');const id='PK-'+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyMMdd')+'-'+Utilities.getUuid().slice(0,6).toUpperCase(),token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');const link=ScriptApp.getService().getUrl()+'?page=order&t='+token;const record={'주문번호':id,'접수시간':new Date(),'박스금액':price,'수량':qty,'최애 캐릭터':d.favorite,'차애 캐릭터':d.second||'','선호 아이템':d.preferredItems||'','요청사항':d.request||'','인스타그램':d.instagram,'최종결제금액':total,'결제상태':'입금 전','받는분':d.recipient,'연락처':d.phone,'주소':d.address,'배송상태':'배송 전','택배사':'한진택배','운송장번호':'','개별 주문서 링크':link};const hs=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];sh.appendRow(hs.map(k=>record[k]===undefined?'':record[k]));return html_('<div class="hero"><div class="kicker">PURIN KAWA</div><h1>주문서 접수 완료 ♡</h1><p>'+esc_(d.instagram)+' 님의 주문이 접수되었어요.</p></div><section><p class="hint">ORDER NUMBER</p><h2 class="order-number">'+esc_(id)+'</h2><p class="save-notice">주문번호를 꼭 캡처하거나 따로 기록해 주세요!</p></section><p class="contact-notice">주문 접수 후 2일 이내에 인스타그램 DM으로 개별 연락드릴 예정입니다 ♡</p><p>아래 개인 링크에서 주문·결제·배송 진행사항을 언제든 확인할 수 있어요.</p><a class="main" target="_top" rel="noopener" href="'+esc_(link)+'" style="display:block!important;visibility:visible!important;opacity:1!important;width:100%;padding:16px 12px;margin:20px 0;background:#f3df91;color:#655222;text-align:center;text-decoration:none;font-size:16px;font-weight:700;border-radius:28px;position:relative;z-index:10;">내 주문 확인하기 ♡</a><p class="hint">이 링크는 본인 전용이에요. 다른 사람에게 공유하지 마세요.</p>');}catch(x){return html_('<h2>주문 처리 오류</h2><p>'+esc_(String(x))+'</p>');}finally{if(lock.hasLock())lock.releaseLock();}}
+function doPost(e){const lock=LockService.getScriptLock();try{const d=e&&e.parameter||{};if(d.action==='saveAddress')return addressSave_(d);if(d.action==='lookupOrder')return lookupOrder_(d);if(d.action==='editOrder')return editOrder_(d);const price=Number(d.boxPrice),qty=1;if(!Number.isFinite(price)||price<1)throw Error('주문 희망금액을 확인해 주세요.');if(!d.instagram||!d.favorite||!d.recipient||!d.phone||!d.address||d.noticeAgree!=='동의'||d.privacyAgree!=='동의'||d.agreeDelivery!=='동의'||d.agreeRandom!=='동의'||d.agreeCondition!=='동의'||d.agreeInfo!=='동의')throw Error('필수 주문 정보와 최종 확인 항목을 모두 입력해 주세요.');const region=d.shippingRegion==='제주'?'제주':'일반',fee=region==='제주'?SHIPPING_JEJU:SHIPPING_GENERAL,total=price*qty+fee;lock.waitLock(30000);const sh=getSheet_();if(getCapacity_().accepted>=MAX_ORDERS)return html_('<div class="hero"><h1>주문 접수가 마감되었습니다 ♡</h1><p>준비된 25건의 주문이 모두 접수되었어요.</p></div>');const id='PK-'+Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyMMdd')+'-'+Utilities.getUuid().slice(0,6).toUpperCase(),token=Utilities.getUuid().replace(/-/g,'')+Utilities.getUuid().replace(/-/g,'');const link=ScriptApp.getService().getUrl()+'?page=order&t='+token;const record={'주문번호':id,'접수시간':new Date(),'박스금액':price,'수량':qty,'최애 캐릭터':d.favorite,'차애 캐릭터':d.second||'','선호 아이템':d.preferredItems||'','요청사항':d.request||'','인스타그램':d.instagram,'최종결제금액':total,'결제상태':'입금 전','받는분':d.recipient,'연락처':d.phone,'주소':d.address,'배송상태':'배송 전','택배사':'한진택배','운송장번호':'','개별 주문서 링크':link};const hs=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];sh.appendRow(hs.map(k=>record[k]===undefined?'':record[k]));return html_('<div class="hero"><div class="kicker">PURIN KAWA</div><h1>주문서 접수 완료 ♡</h1><p>'+esc_(d.instagram)+' 님의 주문이 접수되었어요.</p></div><section><p class="hint">ORDER NUMBER</p><h2 class="order-number">'+esc_(id)+'</h2><p class="save-notice">주문번호를 꼭 캡처하거나 따로 기록해 주세요!</p></section><p class="contact-notice">주문 접수 후 2일 이내에 인스타그램 DM으로 개별 연락드릴 예정입니다 ♡</p><p>아래 개인 링크에서 주문·결제·배송 진행사항을 언제든 확인할 수 있어요.</p><a class="main" target="_top" rel="noopener" href="'+esc_(link)+'" style="display:block!important;visibility:visible!important;opacity:1!important;width:100%;padding:16px 12px;margin:20px 0;background:#f3df91;color:#655222;text-align:center;text-decoration:none;font-size:16px;font-weight:700;border-radius:28px;position:relative;z-index:10;">내 주문 확인하기 ♡</a><p class="hint">이 링크는 본인 전용이에요. 다른 사람에게 공유하지 마세요.</p>');}catch(x){return html_('<h2>주문 처리 오류</h2><p>'+esc_(String(x))+'</p>');}finally{if(lock.hasLock())lock.releaseLock();}}
 function orderPage_(t){const o=find_(t);if(!o)return html_('<h2>주문을 찾을 수 없어요.</h2>');return renderOrder_(o);}
 function renderOrder_(o){
  const paid=o['결제상태']==='입금 확인',delivery=o['배송상태']||'배송 전';
@@ -10,6 +10,18 @@ function renderOrder_(o){
  b+='<section class="panel"><h2>୨୧ 02. PAYMENT DETAILS</h2>'+row_('상품 금액',won_(o['박스금액']))+row_('최종 결제금액',won_(o['최종결제금액']))+row_('입금 상태',paid?'입금 확인':'입금 확인중')+'</section>';
  b+='<section class="panel"><h2>୨୧ 03. CUSTOMER INFORMATION</h2>'+row_('받는 분',o['받는분'])+row_('연락처',o['연락처'])+row_('주소',o['주소'])+'</section>';
  b+='<section class="panel"><h2>୨୧ 04. DELIVERY STATUS</h2>'+row_('배송 상태',delivery)+row_('택배사',o['택배사']||'미등록')+row_('운송장번호',o['운송장번호']||'미등록')+'<p class="hint">관리자가 배송 정보를 업데이트하면 이 페이지에도 반영됩니다.</p></section>';
+ const editableOrder=!paid;
+ const editableShipping=delivery==='배송 전';
+ const digits=String(o['연락처']||'').replace(/\\D/g,'');
+ let edit='<section class="panel"><h2>୨୧ 05. ORDER EDIT</h2><p class="hint">수정할 내용을 변경한 뒤 저장해 주세요.</p><form method="post" action="'+esc_(ScriptApp.getService().getUrl())+'"><input type="hidden" name="action" value="editOrder"><input type="hidden" name="orderNo" value="'+esc_(o['주문번호'])+'"><input type="hidden" name="phoneLast4" value="'+esc_(digits.slice(-4))+'">';
+ if(editableOrder){
+ edit+='<h3>주문 내용</h3><label>최애 캐릭터<input name="favorite" required value="'+esc_(o['최애 캐릭터'])+'"></label><label>차애 캐릭터<input name="second" value="'+esc_(o['차애 캐릭터'])+'"></label><label>선호 아이템<input name="preferredItems" value="'+esc_(o['선호 아이템'])+'"></label><label>기타 요청사항<textarea name="request" rows="3">'+esc_(o['요청사항'])+'</textarea></label>';
+ }else{edit+='<p class="hint">입금 확인 후에는 주문 내용 수정이 마감돼요.</p>';}
+ if(editableShipping){
+ edit+='<h3>배송 정보</h3><label>받는 분<input name="recipient" required value="'+esc_(o['받는분'])+'"></label><label>연락처<input name="phone" required inputmode="tel" value="'+esc_(o['연락처'])+'"></label><label>주소<input name="address" required value="'+esc_(o['주소'])+'"></label>';
+ }else{edit+='<p class="hint">배송이 시작된 후에는 배송 정보 수정이 마감돼요. 변경이 필요하면 인스타그램 DM으로 문의해 주세요.</p>';}
+ if(editableOrder||editableShipping)edit+='<button class="main" type="submit" style="width:100%;font:inherit">수정 내용 저장하기 ♡</button>';
+ edit+='</form></section>';b+=edit;
  b+='<p class="hint center">주문 정보가 변경되면 이 페이지를 새로고침해 주세요 ♡</p><p class="hint center">이 링크는 '+esc_(o['인스타그램'])+' 님의 개인 주문 확인 페이지입니다. 다른 사람과 공유하지 마세요.</p>';
  return html_(b);
 }
@@ -23,6 +35,33 @@ function lookupOrder_(d){
  const o=findById_(id),phone=String(o&&o['연락처']||'').replace(/\D/g,'');
  if(!o||phone.slice(-4)!==last4)return html_('<div class="hero"><h1>주문을 찾을 수 없어요 ♡</h1><p>주문번호 또는 연락처 뒤 4자리를 다시 확인해 주세요.</p><a class="main" href="'+esc_(ScriptApp.getService().getUrl()+'?page=lookup')+'">다시 입력하기</a></div>');
  return renderOrder_(o);
+}
+function editOrder_(d){
+ const id=String(d.orderNo||'').trim().toUpperCase(),last4=String(d.phoneLast4||'').replace(/\\D/g,'');
+ if(!/^PK-\\d{6}-[A-F0-9]{6}$/.test(id)||!/^\\d{4}$/.test(last4))return html_('<h2>주문 확인 정보가 올바르지 않습니다.</h2>');
+ const lock=LockService.getScriptLock();
+ try{
+  lock.waitLock(30000);
+  const o=findById_(id),phone=String(o&&o['연락처']||'').replace(/\\D/g,'');
+  if(!o||phone.slice(-4)!==last4)return html_('<h2>주문을 찾을 수 없어요.</h2>');
+  const sh=getSheet_(),h=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];
+  const set=(key,value)=>{const col=h.indexOf(key);if(col>=0)sh.getRange(o._row,col+1).setValue(value);};
+  if(o['결제상태']!=='입금 확인'){
+   if(d.favorite)set('최애 캐릭터',String(d.favorite).slice(0,100));
+   set('차애 캐릭터',String(d.second||'').slice(0,100));
+   set('선호 아이템',String(d.preferredItems||'').slice(0,300));
+   set('요청사항',String(d.request||'').slice(0,1000));
+  }
+  if((o['배송상태']||'배송 전')==='배송 전'){
+   if(!d.recipient||!d.phone||!d.address)throw Error('받는 분, 연락처, 주소를 모두 입력해 주세요.');
+   set('받는분',String(d.recipient).slice(0,100));
+   set('연락처',String(d.phone).slice(0,30));
+   set('주소',String(d.address).slice(0,500));
+  }
+  const updated=findById_(id);
+  return renderOrder_(updated);
+ }catch(err){return html_('<h2>수정 중 문제가 발생했어요.</h2><p>'+esc_(String(err.message||err))+'</p>');}
+ finally{if(lock.hasLock())lock.releaseLock();}
 }
 function row_(k,v){return '<div class="row"><span>'+esc_(k)+'</span><b>'+esc_(v==null||v===''?'-':v)+'</b></div>';}
 function addressSave_(d){const o=find_(d.t);if(!o||o['결제상태']!=='입금 확인')return html_('<h2>입금 확인 전이거나 주문 링크가 올바르지 않습니다.</h2>');const sh=getSheet_(),hs=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];[['받는분',d.recipient],['연락처',d.phone],['우편번호',d.postalCode],['주소',d.address],['상세주소',d.detailAddress]].forEach(x=>sh.getRange(o._row,hs.indexOf(x[0])+1).setValue(x[1]||''));return HtmlService.createHtmlOutput('<meta charset="utf-8"><script>location.replace('+JSON.stringify(ScriptApp.getService().getUrl()+'?page=order&t='+d.t)+' )</script><p>배송지를 저장했어요. 페이지를 새로고침해 주세요.</p>');}
